@@ -1,4 +1,5 @@
 import { Truck, RotateCcw, Languages } from "lucide-react";
+import Reveal from "./Reveal";
 
 const items = [
   { icon: Truck, title: "Free delivery over Rs 5,000", text: "Smaller orders ship for a flat fee shown at checkout." },
@@ -8,16 +9,14 @@ const items = [
 
 export default function Benefits() {
   return (
-    <section id="why" aria-label="Why shop with us" className="border-y border-line bg-surface">
-      <ul className="mx-auto grid max-w-6xl divide-y divide-line px-5 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {items.map(({ icon: Icon, title, text }) => (
-          <li key={title} className="flex gap-4 py-7 sm:px-8 sm:first:pl-0 sm:last:pr-0">
-            <Icon size={24} className="mt-0.5 shrink-0 text-brand" aria-hidden="true" />
-            <div>
-              <h3 className="text-base font-bold">{title}</h3>
-              <p className="mt-1 text-sm leading-relaxed text-muted">{text}</p>
-            </div>
-          </li>
+    <section id="why" aria-label="Why shop with us" className="mx-auto max-w-6xl px-5 py-20">
+      <ul className="grid gap-4 sm:grid-cols-3">
+        {items.map(({ icon: Icon, title, text }, i) => (
+          <Reveal as="li" key={title} delay={i * 120} className="rounded-3xl border border-line bg-surface p-7 transition hover:-translate-y-1 hover:shadow-xl">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-soft text-brand"><Icon size={22} aria-hidden="true" /></span>
+            <h3 className="mt-5 text-lg font-bold">{title}</h3>
+            <p className="mt-1.5 text-sm leading-relaxed text-muted">{text}</p>
+          </Reveal>
         ))}
       </ul>
     </section>

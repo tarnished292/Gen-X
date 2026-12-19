@@ -11,10 +11,14 @@ import Footer from "./components/Footer";
 import ChatWidget from "./components/ChatWidget";
 import CartDrawer from "./components/CartDrawer";
 import Toast from "./components/Toast";
+import Marquee from "./components/Marquee";
+import HowItWorks from "./components/HowItWorks";
+import ScrollProgress from "./components/ScrollProgress";
 
 import { useProducts } from "./hooks/useProducts";
 import { useCart } from "./hooks/useCart";
 import { useTheme } from "./hooks/useTheme";
+import { useScrollVars } from "./hooks/useScroll";
 import { useChat } from "./hooks/useChat";
 import { api } from "./services/api";
 
@@ -23,6 +27,7 @@ function App() {
   const cartState = useCart();
   const chat = useChat(products);
   const { theme, toggleTheme } = useTheme();
+  useScrollVars();
   const [checkingOut, setCheckingOut] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -71,12 +76,15 @@ function App() {
       <a href="#shop" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-night focus:px-3 focus:py-2 focus:text-white">
         Skip to products
       </a>
+      <ScrollProgress />
       <AnnouncementBar />
       <Navbar theme={theme} onToggleTheme={toggleTheme} cartCount={cartState.cartCount} onOpenCart={() => cartState.setCartOpen(true)} onOpenChat={openChat} />
 
       <main>
         <Hero onOpenChat={openChat} />
+        <Marquee />
         <Benefits />
+        <HowItWorks />
         <ProductGrid products={products} loading={loading} onAdd={handleAdd} />
         <AIBanner onOpenChat={openChat} />
       </main>
