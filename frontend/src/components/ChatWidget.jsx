@@ -1,145 +1,109 @@
-import { Bot, Send, User, X } from "lucide-react";
-import { chatSuggestions } from "../data/constants";
+import { useEffect, useRef } from "react";
+import { X, SendHorizontal } from "lucide-react";
+import { pick } from "../lib/money";
 
-export default function ChatWidget({
-  open,
-  onClose,
-  messages,
-  typing,
-  message,
-  setMessage,
-  language,
-  setLanguage,
-  onSend,
-}) {
+const LANGUAGES = [
+  { value: "en", label: "English" },
+  { value: "ne", label: "नेपाली" },
+  { value: "hi", label: "हिन्दी" },
+];
+
+export default function ChatWidget({ open, onClose, messages = [], typing, message, setMessage, language, setLanguage, onSend }) {
+  const endRef = useRef(null);
+  const inputRef = useRef(null);
+
+  useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [messages, typing, open]);
+  useEffect(() => { if (open) inputRef.current?.focus(); }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
+  const submit = (e) => {
+    e.preventDefault();
+    if (message?.trim() && !typing) onSend();
+  };
+
   return (
-    <div className="fixed bottom-5 right-4 left-4 sm:left-auto sm:right-6 z-50 sm:w-[390px] h-[570px] max-h-[80vh] bg-white rounded-3xl shadow-2xl border border-gray-200 flex flex-col overflow-hidden">
-      <div className="bg-[#282720] text-white px-5 py-4 flex justify-between items-center">
-        <div className="flex items-center gap-3">
-          <div className="bg-[#8975db] p-2.5 rounded-xl">
-            <Bot size={22} />
-          </div>
-          <div>
-            <p className="font-bold text-sm">Sajilo AI</p>
-            <p className="text-xs text-emerald-400 mt-1">● Online · Shopping assistant</p>
-          </div>
+    <section
+      role="dialog"
+      aria-label="Shopping assistant"
+      className="fixed inset-0 z-50 flex flex-col bg-surface sm:inset-auto sm:bottom-5 sm:right-5 sm:h-[600px] sm:w-[400px] sm:rounded-3xl sm:shadow-2xl sm:ring-1 sm:ring-line"
+    >
+      <header className="flex items-center justify-between border-b border-line px-5 py-4">
+        <div>
+          <h2 className="text-lg font-bold">Shopping assistant</h2>
+          <p className="text-xs text-muted">AI answers can be wrong. Check details before you buy.</p>
         </div>
-
-        <button onClick={onClose} aria-label="Close chat">
-          <X size={21} />
-        </button>
-      </div>
-
-      <div className="px-4 py-3 border-b flex items-center justify-between">
-        <span className="text-xs text-gray-500">Conversation language</span>
-        <div className="flex bg-gray-100 p-1 rounded-lg">
-          <button
-            onClick={() => setLanguage("en")}
-            className={`text-xs px-3 py-1.5 rounded-md ${
-              language === "en" ? "bg-white shadow font-semibold" : ""
-            }`}
-          >
-            English
-          </button>
-          <button
-            onClick={() => setLanguage("ne")}
-            className={`text-xs px-3 py-1.5 rounded-md ${
-              language === "ne" ? "bg-white shadow font-semibold" : ""
-            }`}
-          >
-            नेपाली
-          </button>
-        </div>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-[#faf9f6]">
-        {messages.map((msg, index) => (
-          <div
-            key={index}
-            className={`flex gap-2 ${msg.role === "user" ? "justify-end" : "justify-start"}`}
-          >
-            {msg.role === "assistant" && (
-              <div className="bg-[#8975db] text-white p-2 rounded-full h-fit">
-                <Bot size={15} />
-              </div>
-            )}
-
-            <div
-              className={`max-w-[82%] rounded-2xl px-4 py-3 text-sm whitespace-pre-line leading-relaxed ${
-                msg.role === "user"
-                  ? "bg-[#8975db] text-white rounded-tr-sm"
-                  : "bg-white border border-gray-100 text-gray-700 rounded-tl-sm"
-              }`}
+        <div className="flex items-center gap-2">
+          {language !== undefined && setLanguage && (
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value)}
+              aria-label="Reply language"
+              className="rounded-lg border border-line bg-surface px-2 py-1.5 text-sm"
             >
-              {msg.text}
-            </div>
+              {LANGUAGES.map((l) => <option key={l.value} value={l.value}>{l.label}</option>)}
+            </select>
+          )}
+          <button onClick={onClose} aria-label="Close assistant" className="grid h-9 w-9 place-items-center rounded-full hover:bg-paper">
+            <X size={20} />
+          </button>
+        </div>
+      </header>
 
-            {msg.role === "user" && (
-              <div className="bg-gray-200 p-2 rounded-full h-fit">
-                <User size={15} />
-              </div>
-            )}
-          </div>
-        ))}
-
-        {typing && (
-          <div className="flex gap-2 justify-start">
-            <div className="bg-[#8975db] text-white p-2 rounded-full h-fit">
-              <Bot size={15} />
-            </div>
-            <div className="bg-white border border-gray-100 text-gray-400 rounded-2xl rounded-tl-sm px-4 py-3 text-sm">
-              Typing...
-            </div>
-          </div>
+      <div className="flex-1 space-y-3 overflow-y-auto px-5 py-4" aria-live="polite">
+        {messages.length === 0 && (
+          <p className="rounded-2xl bg-paper p-4 text-sm leading-relaxed text-muted">
+            Tell me what you're shopping for, your budget, or who it's for. I'll suggest products from the catalog.
+          </p>
         )}
-
-        {messages.length === 1 && (
-          <div className="pt-2 space-y-2">
-            <p className="text-[11px] text-gray-400 font-semibold uppercase tracking-wider">
-              Suggested questions
-            </p>
-            {chatSuggestions.map((suggestion) => (
-              <button
-                key={suggestion}
-                onClick={() => onSend(suggestion)}
-                className="block w-full text-left bg-white border border-gray-200 rounded-xl px-3 py-3 text-xs text-gray-600 hover:border-[#8975db]"
-              >
-                {suggestion}
-              </button>
+        {messages.map((m, i) => {
+          const role = pick(m, "role", "sender", "from");
+          const mine = role === "user";
+          const text = pick(m, "text", "content", "message");
+          return (
+            <div key={m.id ?? i} className={`flex ${mine ? "justify-end" : "justify-start"}`}>
+              <p className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${mine ? "rounded-br-sm bg-brand text-white" : "rounded-bl-sm bg-paper"}`}>
+                {text}
+              </p>
+            </div>
+          );
+        })}
+        {typing && (
+          <div className="flex w-fit gap-1.5 rounded-2xl rounded-bl-sm bg-paper px-4 py-3.5" role="status">
+            <span className="sr-only">Assistant is typing</span>
+            {[0, 150, 300].map((d) => (
+              <span key={d} className="h-2 w-2 animate-pulse rounded-full bg-muted" style={{ animationDelay: `${d}ms` }} />
             ))}
           </div>
         )}
+        <div ref={endRef} />
       </div>
 
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          onSend();
-        }}
-        className="p-3 border-t bg-white flex gap-2"
-      >
+      <form onSubmit={submit} className="flex gap-2 border-t border-line p-3">
+        <label htmlFor="chat-input" className="sr-only">Your message</label>
         <input
-          value={message}
+          id="chat-input"
+          ref={inputRef}
+          value={message ?? ""}
           onChange={(e) => setMessage(e.target.value)}
-          placeholder={language === "ne" ? "आफ्नो प्रश्न लेख्नुहोस्..." : "Ask me anything..."}
-          className="flex-1 min-w-0 bg-gray-100 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#8975db]/30"
+          placeholder="Ask about a product"
+          className="min-w-0 flex-1 rounded-full border border-line bg-paper px-4 py-2.5 text-sm outline-none focus:border-brand"
         />
-
         <button
           type="submit"
-          disabled={!message.trim() || typing}
-          className="bg-[#8975db] text-white p-3 rounded-xl disabled:opacity-40"
+          disabled={!message?.trim() || typing}
           aria-label="Send message"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-brand text-white hover:bg-brand-deep disabled:opacity-40"
         >
-          <Send size={18} />
+          <SendHorizontal size={18} />
         </button>
       </form>
-
-      <div className="text-center text-[10px] text-gray-400 pb-2">
-        Powered by Sajilo AI · Demo assistant
-      </div>
-    </div>
+    </section>
   );
 }

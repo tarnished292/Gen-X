@@ -1,7 +1,7 @@
 export default function AnnouncementBar() {
   return (
-    <div className="bg-[#25251f] text-white text-center py-2 px-4 text-xs tracking-wide">
-      FREE DELIVERY ON ORDERS ABOVE NPR 5,000 · SHOP SMART, SHOP SAJILO
+    <div className="bg-ink px-4 py-2 text-center text-sm text-white">
+      Free delivery on orders over Rs 5,000. Questions? Our assistant answers in your language.
     </div>
   );
 }

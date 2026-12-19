@@ -1,36 +1,36 @@
-// Central place for talking to your backend.
-// Set VITE_API_URL in .env (e.g. VITE_API_URL=http://localhost:5000/api)
-const BASE_URL = import.meta.env.VITE_API_URL || "";
+const BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
+
 
 async function request(path, options = {}) {
-  const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json", ...(options.headers || {}) },
-    ...options,
-  });
+  let res;
+
+  try {
+    res = await fetch(`${BASE}${path}`, {
+      headers: { "Content-Type": "application/json" },
+      ...options,
+    });
+  } catch (err) {
+    console.error("Backend connection failed:", err);
+    throw new Error(
+      `Cannot connect to backend at ${BASE || "undefined API URL"}`
+    );
+  }
+
+  const data = await res.json().catch(() => ({}));
 
   if (!res.ok) {
-    throw new Error(`Request failed: ${res.status} ${res.statusText}`);
+    console.error("Backend API error:", res.status, data);
+    throw new Error(
+      data?.error || `Request failed (${res.status})`
+    );
   }
-  return res.json();
+
+  return data;
 }
 
 export const api = {
-  enabled: Boolean(BASE_URL),
-
-  // GET /products
-  getProducts: () => request("/products"),
-
-  // POST /chat   body: { message, language }   -> { reply }
-  sendChatMessage: (message, language) =>
-    request("/chat", {
-      method: "POST",
-      body: JSON.stringify({ message, language }),
-    }),
-
-  // POST /orders  body: { items: [{ id, quantity }] }  -> { orderId, ... }
-  createOrder: (items) =>
-    request("/orders", {
-      method: "POST",
-      body: JSON.stringify({ items }),
-    }),
+  enabled: Boolean(BASE),
+  getProducts: () => request("/api/products"),
+  chat: (payload) => request("/api/chat", { method: "POST", body: JSON.stringify(payload) }),
+  createOrder: (items) => request("/api/orders", { method: "POST", body: JSON.stringify({ items }) }),
 };

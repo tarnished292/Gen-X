@@ -1,52 +1,54 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
+
+const KEY = "genx-cart";
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY));
+    return Array.isArray(saved) ? saved : [];
+  } catch {
+    return [];
+  }
+}
 
 export function useCart() {
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useState(load);
   const [cartOpen, setCartOpen] = useState(false);
 
-  const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
-  const cartTotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  useEffect(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(cart)); } catch { /* storage unavailable */ }
+  }, [cart]);
 
-  function addToCart(product) {
-    if (product.stock === 0) return;
-
-    setCart((current) => {
-      const existing = current.find((item) => item.id === product.id);
-
-      if (existing) {
-        if (existing.quantity >= product.stock) return current;
-
-        return current.map((item) =>
-          item.id === product.id ? { ...item, quantity: item.quantity + 1 } : item
-        );
+  const addToCart = useCallback((product) => {
+    if (product.stock != null && product.stock <= 0) return;
+    setCart((prev) => {
+      const found = prev.find((i) => i.id === product.id);
+      if (found) {
+        if (product.stock != null && found.quantity >= product.stock) return prev;
+        return prev.map((i) => (i.id === product.id ? { ...i, quantity: i.quantity + 1 } : i));
       }
-
-      return [...current, { ...product, quantity: 1 }];
+      const { id, name, price, image, stock, category } = product;
+      return [...prev, { id, name, price, image, stock, category, quantity: 1 }];
     });
-  }
+  }, []);
 
-  function updateQuantity(id, change) {
-    setCart((current) =>
-      current
-        .map((item) =>
-          item.id === id ? { ...item, quantity: item.quantity + change } : item
-        )
-        .filter((item) => item.quantity > 0)
+  // delta is +1 or -1; an item reaching 0 is removed, and quantity never exceeds stock
+  const updateQuantity = useCallback((id, delta) => {
+    setCart((prev) =>
+      prev
+        .map((i) => {
+          if (i.id !== id) return i;
+          const next = i.quantity + delta;
+          return { ...i, quantity: i.stock != null ? Math.min(next, i.stock) : next };
+        })
+        .filter((i) => i.quantity > 0)
     );
-  }
+  }, []);
 
-  function clearCart() {
-    setCart([]);
-  }
+  const clearCart = useCallback(() => setCart([]), []);
 
-  return {
-    cart,
-    cartOpen,
-    setCartOpen,
-    cartCount,
-    cartTotal,
-    addToCart,
-    updateQuantity,
-    clearCart,
-  };
+  const cartCount = useMemo(() => cart.reduce((n, i) => n + i.quantity, 0), [cart]);
+  const cartTotal = useMemo(() => cart.reduce((n, i) => n + i.price * i.quantity, 0), [cart]);
+
+  return { cart, cartOpen, setCartOpen, addToCart, updateQuantity, clearCart, cartCount, cartTotal };
 }
