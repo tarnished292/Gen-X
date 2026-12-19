@@ -1,6 +1,6 @@
 import { X } from "lucide-react";
 
-const tones = { info: "bg-ink", success: "bg-emerald-700", error: "bg-red-700" };
+const tones = { info: "bg-night", success: "bg-emerald-700", error: "bg-red-700" };
 
 export default function Toast({ toast, onDismiss }) {
   return (

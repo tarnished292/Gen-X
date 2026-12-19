@@ -1,30 +1,12 @@
 const BASE = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
-
 async function request(path, options = {}) {
-  let res;
-
-  try {
-    res = await fetch(`${BASE}${path}`, {
-      headers: { "Content-Type": "application/json" },
-      ...options,
-    });
-  } catch (err) {
-    console.error("Backend connection failed:", err);
-    throw new Error(
-      `Cannot connect to backend at ${BASE || "undefined API URL"}`
-    );
-  }
-
+  const res = await fetch(`${BASE}${path}`, {
+    headers: { "Content-Type": "application/json" },
+    ...options,
+  });
   const data = await res.json().catch(() => ({}));
-
-  if (!res.ok) {
-    console.error("Backend API error:", res.status, data);
-    throw new Error(
-      data?.error || `Request failed (${res.status})`
-    );
-  }
-
+  if (!res.ok) throw new Error(data?.error ?? `Request failed (${res.status})`);
   return data;
 }
 

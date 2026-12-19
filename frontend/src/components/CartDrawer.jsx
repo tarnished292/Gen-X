@@ -12,7 +12,7 @@ export default function CartDrawer({ open, onClose, cart = [], cartCount, cartTo
 
   return (
     <div className={`fixed inset-0 z-[60] ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
-      <div onClick={onClose} className={`absolute inset-0 bg-ink/50 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} />
+      <div onClick={onClose} className={`absolute inset-0 bg-black/50 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} />
       <aside
         role="dialog"
         aria-label="Your cart"
@@ -31,7 +31,7 @@ export default function CartDrawer({ open, onClose, cart = [], cartCount, cartTo
               <ShoppingBag size={36} className="mx-auto text-line" aria-hidden="true" />
               <p className="mt-4 font-medium">Your cart is empty</p>
               <p className="mt-1 text-sm text-muted">Add a product from the catalog and it will show up here.</p>
-              <button onClick={onClose} className="mt-6 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-deep">
+              <button onClick={onClose} className="mt-6 rounded-full bg-night px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-deep">
                 Keep shopping
               </button>
             </div>

@@ -14,6 +14,7 @@ import Toast from "./components/Toast";
 
 import { useProducts } from "./hooks/useProducts";
 import { useCart } from "./hooks/useCart";
+import { useTheme } from "./hooks/useTheme";
 import { useChat } from "./hooks/useChat";
 import { api } from "./services/api";
 
@@ -21,6 +22,7 @@ function App() {
   const { products, loading } = useProducts();
   const cartState = useCart();
   const chat = useChat(products);
+  const { theme, toggleTheme } = useTheme();
   const [checkingOut, setCheckingOut] = useState(false);
   const [toast, setToast] = useState(null);
 
@@ -66,11 +68,11 @@ function App() {
 
   return (
     <div className="min-h-screen bg-paper text-ink">
-      <a href="#shop" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
+      <a href="#shop" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-night focus:px-3 focus:py-2 focus:text-white">
         Skip to products
       </a>
       <AnnouncementBar />
-      <Navbar cartCount={cartState.cartCount} onOpenCart={() => cartState.setCartOpen(true)} onOpenChat={openChat} />
+      <Navbar theme={theme} onToggleTheme={toggleTheme} cartCount={cartState.cartCount} onOpenCart={() => cartState.setCartOpen(true)} onOpenChat={openChat} />
 
       <main>
         <Hero onOpenChat={openChat} />

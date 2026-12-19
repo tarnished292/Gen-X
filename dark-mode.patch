@@ -1,0 +1,319 @@
+diff --git a/index.html b/index.html
+index 314ea44..da1c2f3 100644
+--- a/index.html
++++ b/index.html
+@@ -3,6 +3,15 @@
+   <head>
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
++    <script>
++      // Apply the saved (or system) theme before first paint to avoid a light flash
++      try {
++        var t = localStorage.getItem("theme");
++        if (t === "dark" || (!t && matchMedia("(prefers-color-scheme: dark)").matches)) {
++          document.documentElement.classList.add("dark");
++        }
++      } catch (e) {}
++    </script>
+     <title>Gen-X Store</title>
+     <meta name="description" content="Shop the catalog or ask our AI assistant to find the right product for you." />
+   </head>
+diff --git a/src/App.jsx b/src/App.jsx
+index f41207c..224253b 100644
+--- a/src/App.jsx
++++ b/src/App.jsx
+@@ -14,6 +14,7 @@ import Toast from "./components/Toast";
+ 
+ import { useProducts } from "./hooks/useProducts";
+ import { useCart } from "./hooks/useCart";
++import { useTheme } from "./hooks/useTheme";
+ import { useChat } from "./hooks/useChat";
+ import { api } from "./services/api";
+ 
+@@ -21,6 +22,7 @@ function App() {
+   const { products, loading } = useProducts();
+   const cartState = useCart();
+   const chat = useChat(products);
++  const { theme, toggleTheme } = useTheme();
+   const [checkingOut, setCheckingOut] = useState(false);
+   const [toast, setToast] = useState(null);
+ 
+@@ -66,11 +68,11 @@ function App() {
+ 
+   return (
+     <div className="min-h-screen bg-paper text-ink">
+-      <a href="#shop" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
++      <a href="#shop" className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-md focus:bg-night focus:px-3 focus:py-2 focus:text-white">
+         Skip to products
+       </a>
+       <AnnouncementBar />
+-      <Navbar cartCount={cartState.cartCount} onOpenCart={() => cartState.setCartOpen(true)} onOpenChat={openChat} />
++      <Navbar theme={theme} onToggleTheme={toggleTheme} cartCount={cartState.cartCount} onOpenCart={() => cartState.setCartOpen(true)} onOpenChat={openChat} />
+ 
+       <main>
+         <Hero onOpenChat={openChat} />
+diff --git a/src/components/AIBanner.jsx b/src/components/AIBanner.jsx
+index 6be2115..e1dfb84 100644
+--- a/src/components/AIBanner.jsx
++++ b/src/components/AIBanner.jsx
+@@ -8,7 +8,7 @@ export default function AIBanner({ onOpenChat }) {
+             Compare options, check what's in stock, and get answers about delivery without leaving the page.
+           </p>
+         </div>
+-        <button onClick={onOpenChat} className="shrink-0 rounded-full bg-white px-7 py-3.5 font-medium text-brand-deep hover:bg-brand-soft">
++        <button onClick={onOpenChat} className="shrink-0 rounded-full bg-white px-7 py-3.5 font-medium text-brand-deep hover:bg-white/90">
+           Start a chat
+         </button>
+       </div>
+diff --git a/src/components/AnnouncementBar.jsx b/src/components/AnnouncementBar.jsx
+index f8373e4..fe5912e 100644
+--- a/src/components/AnnouncementBar.jsx
++++ b/src/components/AnnouncementBar.jsx
+@@ -1,6 +1,6 @@
+ export default function AnnouncementBar() {
+   return (
+-    <div className="bg-ink px-4 py-2 text-center text-sm text-white">
++    <div className="bg-night px-4 py-2 text-center text-sm text-white">
+       Free delivery on orders over Rs 5,000. Questions? Our assistant answers in your language.
+     </div>
+   );
+diff --git a/src/components/CartDrawer.jsx b/src/components/CartDrawer.jsx
+index 63978db..433e593 100644
+--- a/src/components/CartDrawer.jsx
++++ b/src/components/CartDrawer.jsx
+@@ -12,7 +12,7 @@ export default function CartDrawer({ open, onClose, cart = [], cartCount, cartTo
+ 
+   return (
+     <div className={`fixed inset-0 z-[60] ${open ? "" : "pointer-events-none"}`} aria-hidden={!open}>
+-      <div onClick={onClose} className={`absolute inset-0 bg-ink/50 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} />
++      <div onClick={onClose} className={`absolute inset-0 bg-black/50 transition-opacity ${open ? "opacity-100" : "opacity-0"}`} />
+       <aside
+         role="dialog"
+         aria-label="Your cart"
+@@ -31,7 +31,7 @@ export default function CartDrawer({ open, onClose, cart = [], cartCount, cartTo
+               <ShoppingBag size={36} className="mx-auto text-line" aria-hidden="true" />
+               <p className="mt-4 font-medium">Your cart is empty</p>
+               <p className="mt-1 text-sm text-muted">Add a product from the catalog and it will show up here.</p>
+-              <button onClick={onClose} className="mt-6 rounded-full bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-deep">
++              <button onClick={onClose} className="mt-6 rounded-full bg-night px-5 py-2.5 text-sm font-medium text-white hover:bg-brand-deep">
+                 Keep shopping
+               </button>
+             </div>
+diff --git a/src/components/Hero.jsx b/src/components/Hero.jsx
+index 7905121..cf6979f 100644
+--- a/src/components/Hero.jsx
++++ b/src/components/Hero.jsx
+@@ -12,14 +12,14 @@ export default function Hero({ onOpenChat }) {
+           <button onClick={onOpenChat} className="rounded-full bg-brand px-6 py-3 font-medium text-white hover:bg-brand-deep">
+             Ask the assistant
+           </button>
+-          <a href="#shop" className="rounded-full border border-ink px-6 py-3 font-medium hover:bg-ink hover:text-white">
++          <a href="#shop" className="rounded-full border border-ink px-6 py-3 font-medium hover:bg-ink hover:text-paper">
+             Browse products
+           </a>
+         </div>
+       </div>
+ 
+       {/* Illustrative conversation: the one memorable element on the page */}
+-      <div className="rounded-3xl bg-ink p-5 text-white shadow-xl" aria-hidden="true">
++      <div className="rounded-3xl bg-night p-5 text-white shadow-xl" aria-hidden="true">
+         <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-brand px-4 py-3 text-sm">
+           I need a gift under $40 for my sister.
+         </div>
+diff --git a/src/components/Navbar.jsx b/src/components/Navbar.jsx
+index 6aadd55..ad43d79 100644
+--- a/src/components/Navbar.jsx
++++ b/src/components/Navbar.jsx
+@@ -1,6 +1,6 @@
+-import { ShoppingBag, MessageCircle } from "lucide-react";
++import { ShoppingBag, MessageCircle, Sun, Moon } from "lucide-react";
+ 
+-export default function Navbar({ cartCount, onOpenCart, onOpenChat }) {
++export default function Navbar({ theme, onToggleTheme, cartCount, onOpenCart, onOpenChat }) {
+   return (
+     <header className="sticky top-0 z-30 border-b border-line bg-paper/90 backdrop-blur">
+       <nav className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5" aria-label="Main">
+@@ -11,15 +11,22 @@ export default function Navbar({ cartCount, onOpenCart, onOpenChat }) {
+           <a href="#assistant" className="hover:text-ink">Assistant</a>
+         </div>
+         <div className="flex items-center gap-2">
++          <button
++            onClick={onToggleTheme}
++            aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
++            className="grid h-10 w-10 place-items-center rounded-full hover:bg-brand-soft"
++          >
++            {theme === "dark" ? <Sun size={18} aria-hidden="true" /> : <Moon size={18} aria-hidden="true" />}
++          </button>
+           <button onClick={onOpenChat} className="flex h-10 items-center gap-2 rounded-full px-4 text-sm font-medium hover:bg-brand-soft">
+             <MessageCircle size={18} aria-hidden="true" /> <span className="hidden sm:inline">Ask</span>
+             <span className="sr-only sm:hidden">Ask the assistant</span>
+           </button>
+-          <button onClick={onOpenCart} className="relative flex h-10 items-center gap-2 rounded-full bg-ink px-4 text-sm font-medium text-white hover:bg-brand-deep">
++          <button onClick={onOpenCart} className="relative flex h-10 items-center gap-2 rounded-full bg-night px-4 text-sm font-medium text-white hover:bg-brand-deep">
+             <ShoppingBag size={18} aria-hidden="true" />
+             Cart
+             {cartCount > 0 && (
+-              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-xs font-semibold text-ink">
++              <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1 text-xs font-semibold text-[#13151c]">
+                 {cartCount}<span className="sr-only"> items</span>
+               </span>
+             )}
+diff --git a/src/components/ProductGrid.jsx b/src/components/ProductGrid.jsx
+index 3e95b08..c2ff389 100644
+--- a/src/components/ProductGrid.jsx
++++ b/src/components/ProductGrid.jsx
+@@ -36,7 +36,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
+               key={c}
+               onClick={() => setCategory(c)}
+               aria-pressed={category === c}
+-              className={`rounded-full border px-4 py-1.5 text-sm font-medium ${category === c ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink"}`}
++              className={`rounded-full border px-4 py-1.5 text-sm font-medium ${category === c ? "border-ink bg-night text-white" : "border-line bg-surface hover:border-ink"}`}
+             >
+               {c}
+             </button>
+@@ -80,7 +80,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
+                   />
+                 )}
+                 {soldOut ? (
+-                  <span className="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">Sold out</span>
++                  <span className="absolute left-3 top-3 rounded-full bg-night px-3 py-1 text-xs font-medium text-white">Sold out</span>
+                 ) : (
+                   showTag && <span className="absolute left-3 top-3 rounded-full bg-surface px-3 py-1 text-xs font-medium">{p.tag}</span>
+                 )}
+@@ -88,7 +88,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
+                   onClick={() => onAdd(p)}
+                   disabled={soldOut}
+                   aria-label={soldOut ? `${name} is sold out` : `Add ${name} to cart`}
+-                  className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-ink text-white shadow-md hover:bg-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ink"
++                  className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-night text-white shadow-md hover:bg-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-night"
+                 >
+                   <Plus size={20} />
+                 </button>
+@@ -101,7 +101,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
+                 {discount > 0 && (
+                   <>
+                     <span className="text-sm text-muted line-through">{money(p.oldPrice)}</span>
+-                    <span className="text-sm font-medium text-emerald-700">{discount}% off</span>
++                    <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{discount}% off</span>
+                   </>
+                 )}
+               </div>
+@@ -112,7 +112,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
+                     {p.rating}<span className="sr-only"> out of 5</span>
+                   </span>
+                 )}
+-                {!soldOut && p.stock > 0 && p.stock <= 6 && <span className="text-red-700">Only {p.stock} left</span>}
++                {!soldOut && p.stock > 0 && p.stock <= 6 && <span className="text-red-700 dark:text-red-400">Only {p.stock} left</span>}
+               </div>
+             </article>
+           );
+diff --git a/src/components/Toast.jsx b/src/components/Toast.jsx
+index 8803d9d..52df474 100644
+--- a/src/components/Toast.jsx
++++ b/src/components/Toast.jsx
+@@ -1,6 +1,6 @@
+ import { X } from "lucide-react";
+ 
+-const tones = { info: "bg-ink", success: "bg-emerald-700", error: "bg-red-700" };
++const tones = { info: "bg-night", success: "bg-emerald-700", error: "bg-red-700" };
+ 
+ export default function Toast({ toast, onDismiss }) {
+   return (
+diff --git a/b/src/hooks/useTheme.js b/src/hooks/useTheme.js
+new file mode 100644
+index 0000000..85fc2c9
+--- /dev/null
++++ b/src/hooks/useTheme.js
+@@ -0,0 +1,23 @@
++import { useCallback, useEffect, useState } from "react";
++
++const KEY = "theme";
++
++function initialTheme() {
++  try {
++    const saved = localStorage.getItem(KEY);
++    if (saved === "light" || saved === "dark") return saved;
++  } catch { /* storage unavailable */ }
++  return window.matchMedia?.("(prefers-color-scheme: dark)").matches ? "dark" : "light";
++}
++
++export function useTheme() {
++  const [theme, setTheme] = useState(initialTheme);
++
++  useEffect(() => {
++    document.documentElement.classList.toggle("dark", theme === "dark");
++    try { localStorage.setItem(KEY, theme); } catch { /* ignore */ }
++  }, [theme]);
++
++  const toggleTheme = useCallback(() => setTheme((t) => (t === "dark" ? "light" : "dark")), []);
++  return { theme, toggleTheme };
++}
+diff --git a/src/index.css b/src/index.css
+index 8399825..7a3220c 100644
+--- a/src/index.css
++++ b/src/index.css
+@@ -1,23 +1,53 @@
+ @import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap");
+ @import "tailwindcss";
+ 
+-@theme {
++/* Dark mode is switched by a "dark" class on <html> (see hooks/useTheme.js) */
++@custom-variant dark (&:where(.dark, .dark *));
++
++:root {
++  --paper: #f2f3f7;
++  --surface: #ffffff;
++  --ink: #13151c;
++  --muted: #5d6272;
++  --line: #dcdfe8;
++  --brand: #5b3fd6;
++  --brand-deep: #3f27a8;
++  --brand-soft: #e7e2fb;
++  --night: #13151c; /* fills that stay dark behind white text */
++}
++
++.dark {
++  color-scheme: dark;
++  --paper: #0f1117;
++  --surface: #171a23;
++  --ink: #eceef5;
++  --muted: #a0a6ba;
++  --line: #2a2e3c;
++  --brand: #6a4fe6;
++  --brand-deep: #4f36c4;
++  --brand-soft: #272250;
++  --night: #2a2e3c;
++}
++
++@theme inline {
+   --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
+-  --color-paper: #f2f3f7;
+-  --color-surface: #ffffff;
+-  --color-ink: #13151c;
+-  --color-muted: #5d6272;
+-  --color-line: #dcdfe8;
+-  --color-brand: #5b3fd6;
+-  --color-brand-deep: #3f27a8;
+-  --color-brand-soft: #e7e2fb;
++  --color-paper: var(--paper);
++  --color-surface: var(--surface);
++  --color-ink: var(--ink);
++  --color-muted: var(--muted);
++  --color-line: var(--line);
++  --color-brand: var(--brand);
++  --color-brand-deep: var(--brand-deep);
++  --color-brand-soft: var(--brand-soft);
++  --color-night: var(--night);
+ }
+ 
+ html { scroll-behavior: smooth; }
+-body { font-family: var(--font-sans); background: var(--color-paper); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
++body { font-family: var(--font-sans); background: var(--paper); color: var(--ink); -webkit-font-smoothing: antialiased; }
+ h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+-:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
++:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
++.dark :focus-visible { outline-color: #a595f5; }
+ 
+ @media (prefers-reduced-motion: reduce) {
+   html { scroll-behavior: auto; }

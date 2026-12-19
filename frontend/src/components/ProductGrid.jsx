@@ -36,7 +36,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
               key={c}
               onClick={() => setCategory(c)}
               aria-pressed={category === c}
-              className={`rounded-full border px-4 py-1.5 text-sm font-medium ${category === c ? "border-ink bg-ink text-white" : "border-line bg-surface hover:border-ink"}`}
+              className={`rounded-full border px-4 py-1.5 text-sm font-medium ${category === c ? "border-ink bg-night text-white" : "border-line bg-surface hover:border-ink"}`}
             >
               {c}
             </button>
@@ -80,7 +80,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
                   />
                 )}
                 {soldOut ? (
-                  <span className="absolute left-3 top-3 rounded-full bg-ink px-3 py-1 text-xs font-medium text-white">Sold out</span>
+                  <span className="absolute left-3 top-3 rounded-full bg-night px-3 py-1 text-xs font-medium text-white">Sold out</span>
                 ) : (
                   showTag && <span className="absolute left-3 top-3 rounded-full bg-surface px-3 py-1 text-xs font-medium">{p.tag}</span>
                 )}
@@ -88,7 +88,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
                   onClick={() => onAdd(p)}
                   disabled={soldOut}
                   aria-label={soldOut ? `${name} is sold out` : `Add ${name} to cart`}
-                  className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-ink text-white shadow-md hover:bg-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-ink"
+                  className="absolute bottom-3 right-3 grid h-11 w-11 place-items-center rounded-full bg-night text-white shadow-md hover:bg-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:bg-night"
                 >
                   <Plus size={20} />
                 </button>
@@ -101,7 +101,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
                 {discount > 0 && (
                   <>
                     <span className="text-sm text-muted line-through">{money(p.oldPrice)}</span>
-                    <span className="text-sm font-medium text-emerald-700">{discount}% off</span>
+                    <span className="text-sm font-medium text-emerald-700 dark:text-emerald-400">{discount}% off</span>
                   </>
                 )}
               </div>
@@ -112,7 +112,7 @@ export default function ProductGrid({ products = [], loading, onAdd }) {
                     {p.rating}<span className="sr-only"> out of 5</span>
                   </span>
                 )}
-                {!soldOut && p.stock > 0 && p.stock <= 6 && <span className="text-red-700">Only {p.stock} left</span>}
+                {!soldOut && p.stock > 0 && p.stock <= 6 && <span className="text-red-700 dark:text-red-400">Only {p.stock} left</span>}
               </div>
             </article>
           );

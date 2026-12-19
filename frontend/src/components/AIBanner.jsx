@@ -8,7 +8,7 @@ export default function AIBanner({ onOpenChat }) {
             Compare options, check what's in stock, and get answers about delivery without leaving the page.
           </p>
         </div>
-        <button onClick={onOpenChat} className="shrink-0 rounded-full bg-white px-7 py-3.5 font-medium text-brand-deep hover:bg-brand-soft">
+        <button onClick={onOpenChat} className="shrink-0 rounded-full bg-white px-7 py-3.5 font-medium text-brand-deep hover:bg-white/90">
           Start a chat
         </button>
       </div>

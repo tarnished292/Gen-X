@@ -12,14 +12,14 @@ export default function Hero({ onOpenChat }) {
           <button onClick={onOpenChat} className="rounded-full bg-brand px-6 py-3 font-medium text-white hover:bg-brand-deep">
             Ask the assistant
           </button>
-          <a href="#shop" className="rounded-full border border-ink px-6 py-3 font-medium hover:bg-ink hover:text-white">
+          <a href="#shop" className="rounded-full border border-ink px-6 py-3 font-medium hover:bg-ink hover:text-paper">
             Browse products
           </a>
         </div>
       </div>
 
       {/* Illustrative conversation: the one memorable element on the page */}
-      <div className="rounded-3xl bg-ink p-5 text-white shadow-xl" aria-hidden="true">
+      <div className="rounded-3xl bg-night p-5 text-white shadow-xl" aria-hidden="true">
         <div className="ml-auto w-fit max-w-[85%] rounded-2xl rounded-br-sm bg-brand px-4 py-3 text-sm">
           I need a gift under $40 for my sister.
         </div>
