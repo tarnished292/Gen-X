@@ -47,7 +47,7 @@ export default function HowItWorks() {
 
           <div className="mx-auto w-full max-w-sm rounded-[2rem] border border-line bg-surface p-4 shadow-2xl" aria-hidden="true">
             <div className="mb-3 flex items-center gap-2 border-b border-line pb-3">
-              <span className="h-2.5 w-2.5 rounded-full bg-brand" />
+              <span className="h-2.5 w-2.5 rounded-full -ml-4" />
               <span className="text-sm font-medium">Shopping assistant</span>
             </div>
             <div className="min-h-[300px] space-y-3">

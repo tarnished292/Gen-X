@@ -11,7 +11,7 @@ import Footer from "./components/Footer";
 import ChatWidget from "./components/ChatWidget";
 import CartDrawer from "./components/CartDrawer";
 import Toast from "./components/Toast";
-import Marquee from "./components/Marquee";
+import Stats from "./components/Stats";
 import HowItWorks from "./components/HowItWorks";
 import ScrollProgress from "./components/ScrollProgress";
 
@@ -82,7 +82,7 @@ function App() {
 
       <main>
         <Hero onOpenChat={openChat} />
-        <Marquee />
+        <Stats products={products} />
         <Benefits />
         <HowItWorks />
         <ProductGrid products={products} loading={loading} onAdd={handleAdd} />

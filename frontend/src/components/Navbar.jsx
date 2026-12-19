@@ -18,7 +18,14 @@ export default function Navbar({ theme, onToggleTheme, cartCount, onOpenCart, on
           scrolled ? "max-w-4xl border-line bg-paper/70 shadow-lg backdrop-blur-xl" : "max-w-6xl border-transparent"
         }`}
       >
-        <a href="#" className="font-display text-xl font-bold tracking-tight">Gen-X</a>
+        <a href="#" className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
+          <img
+            src="/aicon.jfif"
+            alt="Gen-X"
+            className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line"
+          />
+          <span>Gen-X</span>
+        </a>
         <div className="hidden items-center gap-8 text-sm font-medium text-muted sm:flex">
           <a href="#shop" className="hover:text-ink">Shop</a>
           <a href="#how" className="hover:text-ink">How it works</a>
