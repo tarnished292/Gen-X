@@ -1,122 +1,101 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { useState } from "react";
+import { MessageCircle } from "lucide-react";
+
+import AnnouncementBar from "./components/AnnouncementBar";
+import Navbar from "./components/Navbar";
+import Hero from "./components/Hero";
+import Benefits from "./components/Benefits";
+import ProductGrid from "./components/ProductGrid";
+import AIBanner from "./components/AIBanner";
+import Footer from "./components/Footer";
+import ChatWidget from "./components/ChatWidget";
+import CartDrawer from "./components/CartDrawer";
+
+import { useProducts } from "./hooks/useProducts";
+import { useCart } from "./hooks/useCart";
+import { useChat } from "./hooks/useChat";
+import { api } from "./services/api";
 
 function App() {
-  const [count, setCount] = useState(0)
+  const { products, loading } = useProducts();
+  const cartState = useCart();
+  const chat = useChat(products);
+  const [checkingOut, setCheckingOut] = useState(false);
+
+  async function handleCheckout() {
+    if (!api.enabled) {
+      alert("Demo only: set VITE_API_URL to connect your checkout API.");
+      return;
+    }
+
+    setCheckingOut(true);
+    try {
+      const items = cartState.cart.map((i) => ({ id: i.id, quantity: i.quantity }));
+      const order = await api.createOrder(items);
+      alert(`Order placed! ${order.orderId ? "Order ID: " + order.orderId : ""}`);
+      cartState.clearCart();
+      cartState.setCartOpen(false);
+    } catch {
+      alert("Could not place the order. Please try again.");
+    } finally {
+      setCheckingOut(false);
+    }
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+    <div className="min-h-screen bg-[#faf9f6] text-[#24231f]">
+      <AnnouncementBar />
+
+      <Navbar
+        cartCount={cartState.cartCount}
+        onOpenCart={() => cartState.setCartOpen(true)}
+        onOpenChat={() => chat.setChatOpen(true)}
+      />
+
+      <Hero onOpenChat={() => chat.setChatOpen(true)} />
+      <Benefits />
+      <ProductGrid
+        products={products}
+        loading={loading}
+        onAdd={cartState.addToCart}
+      />
+      <AIBanner onOpenChat={() => chat.setChatOpen(true)} />
+      <Footer />
+
+      {!chat.chatOpen && (
         <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          onClick={() => chat.setChatOpen(true)}
+          className="fixed bottom-6 right-6 z-50 bg-[#8975db] text-white p-4 rounded-full shadow-xl hover:scale-105 transition"
+          aria-label="Open AI assistant"
         >
-          Count is {count}
+          <MessageCircle size={25} />
         </button>
-      </section>
+      )}
 
-      <div className="ticks"></div>
+      <ChatWidget
+        open={chat.chatOpen}
+        onClose={() => chat.setChatOpen(false)}
+        messages={chat.messages}
+        typing={chat.typing}
+        message={chat.message}
+        setMessage={chat.setMessage}
+        language={chat.language}
+        setLanguage={chat.setLanguage}
+        onSend={chat.askAssistant}
+      />
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      <CartDrawer
+        open={cartState.cartOpen}
+        onClose={() => cartState.setCartOpen(false)}
+        cart={cartState.cart}
+        cartCount={cartState.cartCount}
+        cartTotal={cartState.cartTotal}
+        onUpdateQuantity={cartState.updateQuantity}
+        onCheckout={handleCheckout}
+        checkingOut={checkingOut}
+      />
+    </div>
+  );
 }
 
-export default App
+export default App;
