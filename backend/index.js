@@ -19,7 +19,23 @@ const catalog = seed.map((p) => ({ ...p }));
 const orders = [];
 
 const app = express();
-app.use(cors({ origin: ALLOWED_ORIGINS.split(",").map((s) => s.trim()) }));
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
+app.use(
+  cors({
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      callback(new Error(`CORS blocked: ${origin}`));
+    },
+    credentials: true,
+  })
+);
 app.use(express.json({ limit: "100kb" }));
 
 const hits = new Map();

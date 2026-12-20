@@ -16,7 +16,7 @@ export const products = [
       display: "13.6\" Liquid Retina",
       graphics: "Integrated Apple GPU",
     },
-    image: "https://images.unsplash.com/photo-1517336714731-489689fd1ca8?w=700",
+    image: "https://unsplash.com/photos/a-silver-laptop-with-a-black-apple-logo-on-the-screen-UkpTGYox6RM",
   },
   {
     id: 2,

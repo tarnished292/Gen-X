@@ -20,7 +20,7 @@ export default function Navbar({ theme, onToggleTheme, cartCount, onOpenCart, on
       >
         <a href="#" className="flex items-center gap-2.5 font-display text-xl font-bold tracking-tight">
           <img
-            src="/aicon.jfif"
+            src="/aiconn.jfif"
             alt="Gen-X"
             className="h-8 w-8 shrink-0 rounded-full object-cover ring-1 ring-line"
           />

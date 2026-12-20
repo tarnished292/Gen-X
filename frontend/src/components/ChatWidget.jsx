@@ -57,7 +57,7 @@ export default function ChatWidget({
         <div className="flex items-center gap-3">
           <div className="relative h-10 w-10 shrink-0">
             <img
-              src="/aicon.jfif"
+              src="/aiconn.jfif"
               alt="Shopping assistant"
               className="h-full w-full rounded-full object-cover ring-1 ring-line"
             />
@@ -110,7 +110,7 @@ export default function ChatWidget({
         {messages.length === 0 && (
           <div className="flex items-start gap-2.5 rounded-2xl bg-paper p-4">
             <img
-              src="/aicon.jfif"
+              src="/aiconn.jfif"
               alt="AI assistant"
               className="h-8 w-8 shrink-0 rounded-full object-cover"
             />
