@@ -69,7 +69,7 @@ export default function ChatWidget({
 
           <div>
             <h2 className="text-lg font-bold leading-tight">
-              Shopping assistant
+              Panda Agent
             </h2>
             <p className="text-xs text-muted">
               AI answers can be wrong. Check details before you buy.
